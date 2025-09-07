@@ -105,7 +105,7 @@ void TestSecondary() {
     Options options;
     options.create_if_missing = true;
 
-    Status s = DB::Open(options, "../data/", &db);
+    Status s = DB::Open(options, "./data/", &db);
     if (!s.ok()) {
         cout << "Open Error : " << s.ToString() << endl;
         return ;

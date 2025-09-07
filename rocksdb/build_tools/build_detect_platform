@@ -637,6 +637,22 @@ elif test "$USE_SSE"; then
   echo "warning: USE_SSE specified but compiler could not use AVX2 intrinsics, disabling" >&2
 fi
 
+# Check for ARM64 CRC support on aarch64/arm64 platforms
+if test -n "`echo $TARGET_ARCHITECTURE | grep -e^arm -e^aarch64`"; then
+  $CXX $PLATFORM_CXXFLAGS $COMMON_FLAGS -march=armv8-a+crc -x c++ - -o /dev/null 2>/dev/null <<EOF
+    #include <arm_acle.h>
+    int main() {
+      return __crc32b(0, 0);
+    }
+EOF
+  if [ "$?" = 0 ]; then
+    COMMON_FLAGS="$COMMON_FLAGS -march=armv8-a+crc -DHAVE_ARM64_CRC"
+    echo "ARM64 CRC support detected and enabled"
+  else
+    echo "ARM64 CRC support not available, using software implementation"
+  fi
+fi
+
 $CXX $PLATFORM_CXXFLAGS $COMMON_FLAGS -x c++ - -o /dev/null 2>/dev/null <<EOF
   #include <cstdint>
   int main() {
